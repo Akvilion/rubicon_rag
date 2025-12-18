@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  rag-api:
+    build: .
+    container_name: rag_service
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./books:/app/books
+      - ./chroma_db:/app/chroma_db
+      - ./.env:/app/.env
+    environment:
+      - PYTHONUNBUFFERED=1
+    env_file:
+      - .env
+    restart: unless-stopped
+    # Для GPU підтримки (якщо потрібно для Qwen)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - rag-network
+
+networks:
+  rag-network:
+    driver: bridge
